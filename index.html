@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="연금저축 담보대출 방어 시뮬레이터와 퇴직연금 70:30 리밸런싱 계산기. 입력값은 이 브라우저에만 저장됩니다." />
+  <meta name="robots" content="noindex" />
+  <title>연금 비중 · 담보유지비율 시뮬레이터</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%BC%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <meta name="theme-color" content="#0b0e14" />
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">💼</span>
+        <div class="brand-text">
+          <span class="eyebrow">PENSION SIM</span>
+          <h1>연금 비중 · 담보유지비율 시뮬레이터</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="gh-link" href="https://github.com/leedongx3-commits/pension-sim-web" target="_blank" rel="noopener" title="GitHub 저장소">GitHub</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="라이트/다크 모드 전환" title="라이트/다크 모드 전환">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <div class="notice" role="note">
+      <span class="notice-icon" aria-hidden="true">🔒</span>
+      <p>모든 계산은 이 브라우저 안에서만 실행되고, 입력값은 이 기기의 <code>localStorage</code>에만 저장됩니다. 초기값은 이해를 돕기 위한 <strong>예시값</strong>이니 본인 숫자로 바꿔 보세요. 투자 권유가 아닙니다.</p>
+    </div>
+
+    <nav class="quick-nav" aria-label="구역 바로가기">
+      <a href="#loan">🏦 담보대출 방어</a>
+      <a href="#retire">🧭 퇴직연금 70:30</a>
+    </nav>
+
+    <!-- =========================================================
+         1. 연금저축 담보대출 방어 시뮬레이터
+         ========================================================= -->
+    <section id="loan" class="panel" aria-labelledby="h-loan">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">1 · 연금저축 담보대출</span>
+          <h2 id="h-loan">담보대출 방어 시뮬레이터</h2>
+          <p class="panel-desc">평가금액이 하락했을 때 <strong>담보비율</strong>(평가액 ÷ 대출금)이 <strong>유지비율</strong> 아래로 내려가는지 미리 계산합니다. 유지비율 아래로 가면 추가 담보나 일부 상환이 필요합니다.</p>
+        </div>
+        <button type="button" class="btn-ghost" id="reset-loan">이 구역 초기화</button>
+      </div>
+
+      <div class="field-grid">
+        <label class="field" for="loan-value">
+          <span class="field-label">평가금액 (원)</span>
+          <input id="loan-value" type="number" inputmode="numeric" min="0" step="100000" />
+          <small id="loan-value-hint" class="hint">예시 1,000만 원</small>
+        </label>
+        <label class="field" for="loan-debt">
+          <span class="field-label">대출금액 (원)</span>
+          <input id="loan-debt" type="number" inputmode="numeric" min="0" step="100000" />
+          <small id="loan-debt-hint" class="hint">예시 600만 원 · 한도 60%</small>
+        </label>
+        <label class="field" for="loan-keep">
+          <span class="field-label">유지비율 기준 (%)</span>
+          <input id="loan-keep" type="number" inputmode="decimal" min="100" max="300" step="1" />
+          <small class="hint">기본 140% — 증권사 약관·공지 확인</small>
+        </label>
+      </div>
+
+      <div id="loan-limit-note" class="inline-note" hidden></div>
+
+      <div class="kpis" id="loan-kpis" aria-live="polite">
+        <div class="kpi">
+          <span class="kpi-label">현재 담보비율</span>
+          <strong class="kpi-value" id="kpi-loan-ratio">—</strong>
+          <span class="kpi-sub" id="kpi-loan-ratio-sub">평가액 ÷ 대출금</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">반대매매까지 하락 여력</span>
+          <strong class="kpi-value" id="kpi-loan-buffer">—</strong>
+          <span class="kpi-sub" id="kpi-loan-buffer-sub">유지비율에 닿기까지의 평가액 하락률</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">가중평균 총보수</span>
+          <strong class="kpi-value" id="kpi-loan-fee">—</strong>
+          <span class="kpi-sub">펀드 비중으로 가중한 연 보수율</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">연간 보수 (예상)</span>
+          <strong class="kpi-value" id="kpi-loan-fee-won">—</strong>
+          <span class="kpi-sub">평가금액 × 가중평균 총보수</span>
+        </div>
+      </div>
+
+      <div class="subhead">
+        <h3>펀드 구성</h3>
+        <span class="tag" id="loan-weight-badge">합계 100%</span>
+        <button type="button" class="btn-mini" id="loan-fit">100%로 자동 맞춤</button>
+      </div>
+      <div id="loan-funds" class="fund-list"></div>
+      <button type="button" class="btn-ghost add-btn" id="loan-add-fund">＋ 펀드 추가</button>
+
+      <div class="subhead subhead-gap">
+        <h3>시장 하락 시나리오</h3>
+        <span class="sub-note">평가금액이 등락률만큼 움직였을 때 · 대출금은 그대로</span>
+      </div>
+      <div id="loan-scenarios" class="scenario-grid" aria-live="polite"></div>
+      <ul class="legend">
+        <li><span class="badge badge-safe">안전</span> 담보비율 ≥ 유지비율 + 15%p</li>
+        <li><span class="badge badge-warn">주의</span> 유지비율 ~ 유지비율 + 15%p</li>
+        <li><span class="badge badge-danger">위험</span> 담보비율 &lt; 유지비율 — 추가 상환·담보 필요</li>
+      </ul>
+      <p class="footnote">※ 담보비율은 같은 계좌 안의 담보증권과 신용공여를 합산해 계산하는 것을 전제로 단순화했습니다. 실제 비율·한도·반대매매 기준은 증권사 공지와 약관을 확인하세요. 펀드 환매·매수에는 2~4영업일이 걸릴 수 있습니다.</p>
+    </section>
+
+    <!-- =========================================================
+         2. 퇴직연금 70:30 리밸런싱 계산기
+         ========================================================= -->
+    <section id="retire" class="panel" aria-labelledby="h-retire">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">2 · 퇴직연금 (DC · IRP)</span>
+          <h2 id="h-retire">70:30 리밸런싱 계산기</h2>
+          <p class="panel-desc">퇴직연금은 <strong>위험자산을 70%까지</strong>, 나머지 30% 이상은 예금·채권 등 안전자산으로 채워야 합니다. 현재 비중과 증시 조정 시 안전자산에서 나눠 넣을 금액을 계산합니다.</p>
+        </div>
+        <button type="button" class="btn-ghost" id="reset-retire">이 구역 초기화</button>
+      </div>
+
+      <div class="field-grid field-grid-1">
+        <label class="field" for="retire-total">
+          <span class="field-label">총 적립금 (원)</span>
+          <input id="retire-total" type="number" inputmode="numeric" min="0" step="1000000" />
+          <small id="retire-total-hint" class="hint">예시 3,000만 원</small>
+        </label>
+      </div>
+
+      <div class="kpis" id="retire-kpis" aria-live="polite">
+        <div class="kpi">
+          <span class="kpi-label">위험자산 비중</span>
+          <strong class="kpi-value" id="kpi-retire-risk">—</strong>
+          <span class="kpi-sub" id="kpi-retire-risk-sub">한도 70%</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">안전자산 비중</span>
+          <strong class="kpi-value" id="kpi-retire-safe">—</strong>
+          <span class="kpi-sub" id="kpi-retire-safe-sub">최소 30% 유지</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">가중평균 총보수</span>
+          <strong class="kpi-value" id="kpi-retire-fee">—</strong>
+          <span class="kpi-sub">자산 비중으로 가중한 연 보수율</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">연간 보수 (예상)</span>
+          <strong class="kpi-value" id="kpi-retire-fee-won">—</strong>
+          <span class="kpi-sub">총 적립금 × 가중평균 총보수</span>
+        </div>
+      </div>
+
+      <div id="retire-rule-note" class="inline-note" hidden></div>
+
+      <div class="alloc-bar-wrap">
+        <div class="alloc-bar" id="retire-bar" role="img" aria-label="자산 배분 비중 막대">
+          <span class="seg seg-etf" id="seg-etf"></span>
+          <span class="seg seg-active" id="seg-active"></span>
+          <span class="seg seg-safe" id="seg-safe"></span>
+        </div>
+        <div class="alloc-limit" id="retire-bar-limit" title="위험자산 70% 한도"><span>70%</span></div>
+        <div class="alloc-legend">
+          <span><i class="dot dot-etf"></i>저보수 ETF <strong id="lg-etf">—</strong></span>
+          <span><i class="dot dot-active"></i>액티브 가치펀드 <strong id="lg-active">—</strong></span>
+          <span><i class="dot dot-safe"></i>안전자산 <strong id="lg-safe">—</strong></span>
+        </div>
+      </div>
+
+      <div class="subhead">
+        <h3>자산 구성</h3>
+        <span class="tag" id="retire-weight-badge">합계 100%</span>
+        <button type="button" class="btn-mini" id="retire-fit">100%로 자동 맞춤</button>
+      </div>
+      <div id="retire-assets" class="fund-list"></div>
+
+      <div class="subhead subhead-gap">
+        <h3>증시 조정 시 3분할 리밸런싱</h3>
+        <span class="sub-note">위험자산만 하락·안전자산은 그대로라고 가정</span>
+      </div>
+      <div id="retire-scenarios" class="scenario-grid" aria-live="polite"></div>
+      <p class="footnote">※ 위험자산 비중이 70%를 넘지 않도록, 조정 시 부족해진 만큼을 안전자산에서 옮겨 70:30으로 되돌리는 금액입니다. 한 번에 넣지 않고 3회로 나눠 넣는 것을 전제로 1회차 금액을 보여 줍니다. 실제 매수 가능 상품·한도는 가입한 퇴직연금 사업자에서 확인하세요.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>연금 비중 · 담보유지비율 시뮬레이터 · <a href="https://github.com/leedongx3-commits/pension-sim-web" target="_blank" rel="noopener">GitHub 소스</a> · 서버비 0원 (GitHub Pages)</p>
+    <p class="footer-sub">모든 입력값은 이 브라우저에만 저장됩니다 · <button type="button" class="link-btn" id="reset-all">전체 초기화</button></p>
+  </footer>
+
+  <p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+  <script src="app.js"></script>
+</body>
+</html>
