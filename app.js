@@ -32,12 +32,16 @@
     var a = Math.abs(v), s = v < 0 ? '-' : '';
     if (a >= 1e8) {
       var eok = a / 1e8;
-      var eokStr = (Math.abs(eok - Math.round(eok)) < 0.005 ? String(Math.round(eok)) : eok.toFixed(1).replace(/\.0$/, ''));
+      var eokStr = Math.abs(eok - Math.round(eok)) < 0.005
+        ? Math.round(eok).toLocaleString('ko-KR')
+        : eok.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
       return s + eokStr + '억 원';
     }
     if (a >= 1e4) {
       var man = a / 1e4;
-      var manStr = (Math.abs(man - Math.round(man)) < 0.05 ? String(Math.round(man)) : man.toFixed(1).replace(/\.0$/, ''));
+      var manStr = Math.abs(man - Math.round(man)) < 0.05
+        ? Math.round(man).toLocaleString('ko-KR')
+        : man.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
       return s + manStr + '만 원';
     }
     return s + Math.round(a).toLocaleString('ko-KR') + '원';
@@ -400,7 +404,7 @@
         bufferSub.textContent = '평가액이 ' + buffer.toFixed(1) + '% 하락하면 담보비율 ' + keep + '%에 도달';
       } else {
         bufferEl.textContent = '이미 기준 미달';
-        bufferSub.textContent = '담보비율이 유지비율보다 ' + Math.abs(buffer).toFixed(1) + '%p 낮습니다';
+        bufferSub.textContent = '담보비율이 유지비율보다 ' + Math.abs(keep - ratio).toFixed(1) + '%p 낮습니다';
       }
     } else {
       bufferEl.className = 'kpi-value';
