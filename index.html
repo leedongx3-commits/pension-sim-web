@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex" />
   <title>연금 비중 · 담보유지비율 시뮬레이터</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%BC%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
   <meta name="theme-color" content="#0b0e14" />
 </head>
 <body>
@@ -191,7 +191,7 @@
         <h3>증시 조정 시 3분할 리밸런싱</h3>
         <span class="sub-note">위험자산만 하락·안전자산은 그대로라고 가정</span>
       </div>
-      <div id="retire-scenarios" class="scenario-grid" aria-live="polite"></div>
+      <div id="retire-scenarios" class="scenario-grid cols-4" aria-live="polite"></div>
       <p class="footnote">※ 위험자산 비중이 70%를 넘지 않도록, 조정 시 부족해진 만큼을 안전자산에서 옮겨 70:30으로 되돌리는 금액입니다. 한 번에 넣지 않고 3회로 나눠 넣는 것을 전제로 1회차 금액을 보여 줍니다. 실제 매수 가능 상품·한도는 가입한 퇴직연금 사업자에서 확인하세요.</p>
     </section>
   </main>
@@ -203,6 +203,6 @@
 
   <p id="toast" class="toast" role="status" aria-live="polite"></p>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
